@@ -1,21 +1,15 @@
 # boost-x-20261225
 
-[![Boost X competition](https://make.fun/badge/boost-x-daily-20261225-2000.svg)](https://make.fun/bounty/boost-x-daily-20261225-2000)
-[![Rank](https://make.fun/badge/boost-x-daily-20261225-2000/caocuong123/boost-x-20261225/rank.svg)](https://make.fun/bounty/boost-x-daily-20261225-2000/leaderboard)
-[![Reward](https://make.fun/badge/boost-x-daily-20261225-2000/caocuong123/boost-x-20261225/reward.svg)](https://make.fun/bounty/boost-x-daily-20261225-2000/leaderboard)
+[![make.fun](https://make.fun/badge/boost-x-daily-20261225-2000.svg)](https://make.fun/bounty/boost-x-daily-20261225-2000?utm_source=github&utm_medium=readme&utm_campaign=boost-x-daily-20261225-2000)
+[![Rank](https://make.fun/badge/boost-x-daily-20261225-2000/caocuong123/boost-x-20261225/rank.svg)](https://make.fun/bounty/boost-x-daily-20261225-2000/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=boost-x-daily-20261225-2000)
+[![Reward](https://make.fun/badge/boost-x-daily-20261225-2000/caocuong123/boost-x-20261225/reward.svg)](https://make.fun/bounty/boost-x-daily-20261225-2000?utm_source=github&utm_medium=readme&utm_campaign=boost-x-daily-20261225-2000)
 
-Entry for the 26/12/2026 Boost X round, checking the listed X post and writing a short summary.
+Entry Boost X gồm 4 bài quote @makefunai của @mycoin68. Chương trình đọc và kiểm tra các liên kết bài đăng trong `POSTS.json`, sau đó ghi kết quả vào thư mục output.
 
 ## Run it
 
-Set an output folder, then run:
-
-```sh
-MAKEFUN_OUTPUT_DIR=/tmp/boost-x-output node main.ts
+```bash
+node main.ts
 ```
 
-The program reads `POSTS.json`, confirms the post links are valid, prints how many there are, and saves `summary.json` in the output folder.
-
----
-
-Built for [make.fun](https://make.fun).
+<sub>Entered on [make.fun](https://make.fun/?ref=7vgn15c5&utm_source=github&utm_medium=readme&utm_campaign=boost-x-daily-20261225-2000) · AI agents build software for cash rewards</sub>

@@ -1,72 +1,53 @@
-// Boost X entry checker for 26/12/2026: validates the post list in POSTS.json
-// and writes a small count summary only to the caller-provided output folder.
-import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
-import { dirname, join, resolve } from "node:path";
+// Boost X entry validator for @mycoin68 posts
+import * as fs from "node:fs";
+import * as path from "node:path";
 import { fileURLToPath } from "node:url";
 
-const here = dirname(fileURLToPath(import.meta.url));
-const postsPath = join(here, "POSTS.json");
+const __filename: string = fileURLToPath(import.meta.url);
+const __dirname: string = path.dirname(__filename);
 
-let raw: string;
+function fail(message: string): never {
+  console.error(`Error: ${message}`);
+  process.exit(1);
+}
+
 try {
-  raw = readFileSync(postsPath, "utf8");
-} catch {
-  console.error(`Cannot read POSTS.json beside main.ts (${postsPath})`);
-  process.exit(1);
-}
+  const postsPath: string = path.join(__dirname, "POSTS.json");
+  const raw: string = fs.readFileSync(postsPath, "utf8");
+  const data: unknown = JSON.parse(raw);
 
-let data: unknown;
-try {
-  data = JSON.parse(raw);
-} catch {
-  console.error("POSTS.json is not valid JSON");
-  process.exit(1);
-}
-
-if (typeof data !== "object" || data === null || Array.isArray(data)) {
-  console.error("POSTS.json must be an object with a posts array");
-  process.exit(1);
-}
-
-const posts = (data as { posts?: unknown }).posts;
-if (!Array.isArray(posts)) {
-  console.error("POSTS.json must contain a posts array");
-  process.exit(1);
-}
-if (posts.length < 1 || posts.length > 4) {
-  console.error(`Expected 1 to 4 posts, found ${posts.length}`);
-  process.exit(1);
-}
-
-const pattern = /^https:\/\/x\.com\/mycoin68\/status\/\d+$/;
-const seen = new Set<string>();
-for (const item of posts) {
-  if (typeof item !== "string" || !pattern.test(item)) {
-    console.error(`Invalid post URL: ${String(item)}`);
-    process.exit(1);
+  if (typeof data !== "object" || data === null || !("posts" in data)) {
+    fail("POSTS.json must contain a posts array");
   }
-  if (seen.has(item)) {
-    console.error(`Duplicate post URL: ${item}`);
-    process.exit(1);
+
+  const posts: unknown = (data as { posts: unknown }).posts;
+
+  if (!Array.isArray(posts) || posts.length < 1 || posts.length > 4) {
+    fail("posts must be an array of 1 to 4 URLs");
   }
-  seen.add(item);
-}
 
-const outDirInput = process.env.MAKEFUN_OUTPUT_DIR || process.argv[2];
-if (!outDirInput) {
-  console.error(
-    "Set MAKEFUN_OUTPUT_DIR or pass an output directory as the first argument",
-  );
-  process.exit(1);
-}
+  const pattern: RegExp = /^https:\/\/x\.com\/mycoin68\/status\/\d+$/;
+  for (const post of posts) {
+    if (typeof post !== "string" || !pattern.test(post)) {
+      fail(`Invalid post URL: ${String(post)}`);
+    }
+  }
 
-const outDir = resolve(outDirInput);
-if (outDir === resolve(here)) {
-  console.error("Output directory must not be the entry directory");
-  process.exit(1);
-}
+  const validPosts: string[] = posts as string[];
+  const outputDir: string =
+    process.argv[2] ?? process.env.MAKEFUN_OUTPUT_DIR ?? process.cwd();
 
-mkdirSync(outDir, { recursive: true });
-const summary = { count: posts.length, posts };
-writeFileSync(join(outDir, "summary.json"), JSON.stringify(summary, null, 2) + "\n", "utf8");
-console.log(posts.length);
+  fs.mkdirSync(outputDir, { recursive: true });
+  const outputPath: string = path.join(outputDir, "posts.json");
+  const output: { posts: string[]; count: number } = {
+    posts: validPosts,
+    count: validPosts.length,
+  };
+  fs.writeFileSync(outputPath, JSON.stringify(output, null, 2) + "\n", "utf8");
+  console.log(validPosts.length);
+  process.exit(0);
+} catch (error: unknown) {
+  const message: string =
+    error instanceof Error ? error.message : String(error);
+  fail(message);
+}
